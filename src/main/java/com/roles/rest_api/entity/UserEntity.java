@@ -1,5 +1,4 @@
 package com.roles.rest_api.entity;
-
 import java.util.HashSet;
 import java.util.Set;
 
@@ -46,16 +45,15 @@ public class UserEntity {
     )
     private Set<RoleEntity> roles = new HashSet<>();
 
-    // Constructor
+
     public UserEntity() {
     }
 
-    // ID
+
     public Integer getId() {
         return id;
     }
 
-    // Nickname
     public String getNickName() {
         return nickName;
     }
@@ -64,7 +62,7 @@ public class UserEntity {
         this.nickName = nickName;
     }
 
-    // Username
+
     public String getUsername() {
         return username;
     }
@@ -73,7 +71,7 @@ public class UserEntity {
         this.username = username;
     }
 
-    // Password
+
     public String getPassword() {
         return password;
     }
@@ -82,7 +80,7 @@ public class UserEntity {
         this.password = password;
     }
 
-    // Account Non Expired
+
     public boolean isAccountNonExpired() {
         return accountNonExpired;
     }
@@ -91,7 +89,7 @@ public class UserEntity {
         this.accountNonExpired = accountNonExpired;
     }
 
-    // Account Non Locked
+    
     public boolean isAccountNonLocked() {
         return accountNonLocked;
     }
@@ -100,7 +98,7 @@ public class UserEntity {
         this.accountNonLocked = accountNonLocked;
     }
 
-    // Credentials Non Expired
+
     public boolean isCredentialsNonExpired() {
         return credentialsNonExpired;
     }
@@ -109,7 +107,7 @@ public class UserEntity {
         this.credentialsNonExpired = credentialsNonExpired;
     }
 
-    // Enabled
+
     public boolean isEnabled() {
         return enabled;
     }
@@ -118,7 +116,7 @@ public class UserEntity {
         this.enabled = enabled;
     }
 
-    // Roles
+
     public Set<RoleEntity> getRoles() {
         return roles;
     }
