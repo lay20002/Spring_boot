@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Set;
 
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.roles.rest_api.entity.PermissionEntity;
@@ -23,13 +26,13 @@ public class RoleController {
 
     private final RoleService roleService;
 
-    // Constructor Injection
     public RoleController(RoleService roleService) {
         this.roleService = roleService;
     }
 
     // Insert
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public RoleEntity insert(@RequestBody RoleEntity role) {
 
         return roleService.insert(role);
@@ -44,7 +47,7 @@ public class RoleController {
         return roleService.update(id, role);
     }
 
-    // Get By ID
+    // Get Data By ID
     @GetMapping("/{id}")
     public RoleEntity getDataById(@PathVariable int id) {
 
@@ -73,5 +76,13 @@ public class RoleController {
             @PathVariable int roleId) {
 
         return roleService.getAllDataPermissionByRoleId(roleId);
+    }
+
+    // Delete
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable int id) {
+
+        roleService.delete(id);
     }
 }

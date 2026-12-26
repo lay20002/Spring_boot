@@ -27,7 +27,6 @@ public class RoleEntity {
 
     private String description;
 
-    // Many-to-Many: Role and Permission
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "role_permission",
@@ -35,15 +34,6 @@ public class RoleEntity {
         inverseJoinColumns = @JoinColumn(name = "permission_id")
     )
     private Set<PermissionEntity> permissions = new HashSet<>();
-
-    // Many-to-Many: Role and Menu
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-        name = "role_menu",
-        joinColumns = @JoinColumn(name = "role_id"),
-        inverseJoinColumns = @JoinColumn(name = "menu_id")
-    )
-    private Set<MenuEntity> menus = new HashSet<>();
 
     public RoleEntity() {
     }
@@ -74,13 +64,5 @@ public class RoleEntity {
 
     public void setPermissions(Set<PermissionEntity> permissions) {
         this.permissions = permissions;
-    }
-
-    public Set<MenuEntity> getMenus() {
-        return menus;
-    }
-
-    public void setMenus(Set<MenuEntity> menus) {
-        this.menus = menus;
     }
 }

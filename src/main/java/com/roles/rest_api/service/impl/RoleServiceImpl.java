@@ -15,6 +15,7 @@ import com.roles.rest_api.entity.PermissionEntity;
 import com.roles.rest_api.entity.RoleEntity;
 import com.roles.rest_api.repository.PermissionRepository;
 import com.roles.rest_api.repository.RoleRepository;
+import com.roles.rest_api.repository.UserRepository;
 import com.roles.rest_api.service.RoleService;
 
 @Service
@@ -23,32 +24,46 @@ public class RoleServiceImpl implements RoleService {
 
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
+    private final UserRepository userRepository;
 
     // Constructor Injection
     public RoleServiceImpl(
             RoleRepository roleRepository,
-            PermissionRepository permissionRepository) {
+            PermissionRepository permissionRepository,
+            UserRepository userRepository) {
 
         this.roleRepository = roleRepository;
         this.permissionRepository = permissionRepository;
+        this.userRepository = userRepository;
     }
 
-    // Insert
+    // 1. Insert
     @Override
     public RoleEntity insert(RoleEntity role) {
 
-        role.setPermissions(resolvePermissions(role.getPermissions()));
+        validateName(role.getName());
 
-        return roleRepository.save(role);
+        RoleEntity newRole = new RoleEntity();
+
+        newRole.setName(role.getName().trim());
+        newRole.setDescription(role.getDescription());
+
+        newRole.setPermissions(
+                resolvePermissions(role.getPermissions())
+        );
+
+        return roleRepository.save(newRole);
     }
 
-    // Update
+    // 2. Update
     @Override
     public RoleEntity update(int id, RoleEntity role) {
 
         RoleEntity existingRole = getDataById(id);
 
-        existingRole.setName(role.getName());
+        validateName(role.getName());
+
+        existingRole.setName(role.getName().trim());
         existingRole.setDescription(role.getDescription());
 
         existingRole.setPermissions(
@@ -58,29 +73,32 @@ public class RoleServiceImpl implements RoleService {
         return roleRepository.save(existingRole);
     }
 
-    // Get Data By ID
+    // 3. Get Data By ID
     @Override
     public RoleEntity getDataById(int id) {
 
         return roleRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Role not found: " + id
-                ));
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Role not found: " + id
+                        ));
     }
 
-    // Get All Data
+    // 4. Get All Data
     @Override
     public List<RoleEntity> getAllData() {
 
         return roleRepository.findAll();
     }
 
-    // Pagination
+    // 5. Pagination
     @Override
-    public Page<RoleEntity> getDataPagination(int page, int size) {
+    public Page<RoleEntity> getDataPagination(
+            int page, int size) {
 
         if (page < 0 || size <= 0) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Invalid page or size"
@@ -92,7 +110,7 @@ public class RoleServiceImpl implements RoleService {
         );
     }
 
-    // Get Permissions By Role ID
+    // 6. Get Permissions By Role ID
     @Override
     public Set<PermissionEntity> getAllDataPermissionByRoleId(
             int roleId) {
@@ -102,7 +120,38 @@ public class RoleServiceImpl implements RoleService {
         return new HashSet<>(role.getPermissions());
     }
 
-    // Validate Existing Permissions
+    // 7. Delete
+    @Override
+    public void delete(int id) {
+
+        RoleEntity role = getDataById(id);
+
+        if (userRepository.existsByRoles_Id(id)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Role is assigned to users"
+            );
+        }
+
+        role.getPermissions().clear();
+
+        roleRepository.delete(role);
+    }
+
+    // Helper: Validate Name
+    private void validateName(String name) {
+
+        if (name == null || name.isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Role name is required"
+            );
+        }
+    }
+
+    // Helper: Validate Permissions
     private Set<PermissionEntity> resolvePermissions(
             Set<PermissionEntity> permissions) {
 
@@ -114,20 +163,31 @@ public class RoleServiceImpl implements RoleService {
 
         for (PermissionEntity permission : permissions) {
 
-            if (permission == null || permission.getId() == null) {
+            if (permission == null) {
+
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
-                        "Permission ID is required"
+                        "Permission is required"
+                );
+            }
+
+            Integer permissionId = permission.getId();
+
+            if (permissionId == null || permissionId <= 0) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid Permission ID"
                 );
             }
 
             PermissionEntity existingPermission =
-                    permissionRepository.findById(permission.getId())
+                    permissionRepository.findById(permissionId)
                             .orElseThrow(() ->
                                     new ResponseStatusException(
                                             HttpStatus.NOT_FOUND,
                                             "Permission not found: "
-                                                    + permission.getId()
+                                                    + permissionId
                                     ));
 
             result.add(existingPermission);

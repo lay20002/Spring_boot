@@ -21,4 +21,6 @@ public interface RoleService {
     Page<RoleEntity> getDataPagination(int page, int size);
 
     Set<PermissionEntity> getAllDataPermissionByRoleId(int roleId);
+
+    void delete(int id);
 }

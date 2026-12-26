@@ -37,14 +37,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserEntity insert(UserEntity user) {
 
-        if (user.getUsername() == null ||
-                user.getUsername().isBlank()) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Username is required"
-            );
-        }
+        validateUsername(user.getUsername());
 
         if (user.getPassword() == null ||
                 user.getPassword().isBlank()) {
@@ -74,7 +67,9 @@ public class UserServiceImpl implements UserService {
 
         newUser.setEnabled(user.isEnabled());
 
-        newUser.setRoles(resolveRoles(user.getRoles()));
+        newUser.setRoles(
+                resolveRoles(user.getRoles())
+        );
 
         return userRepository.save(newUser);
     }
@@ -85,18 +80,12 @@ public class UserServiceImpl implements UserService {
 
         UserEntity existingUser = getDataById(id);
 
-        if (user.getUsername() == null ||
-                user.getUsername().isBlank()) {
+        validateUsername(user.getUsername());
 
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Username is required"
-            );
-        }
+        existingUser.setUsername(
+                user.getUsername().trim()
+        );
 
-        existingUser.setUsername(user.getUsername().trim());
-
-        // Update password only when provided
         if (user.getPassword() != null &&
                 !user.getPassword().isBlank()) {
 
@@ -143,7 +132,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.findAll();
     }
 
-    // 5. Get Data Pagination
+    // 5. Pagination
     @Override
     public Page<UserEntity> getDataPagination(
             int page, int size) {
@@ -161,7 +150,7 @@ public class UserServiceImpl implements UserService {
         );
     }
 
-    // 6. Get All Data Role By User ID
+    // 6. Get Roles By User ID
     @Override
     public Set<RoleEntity> getAllDataRoleByUserId(
             int userId) {
@@ -171,7 +160,30 @@ public class UserServiceImpl implements UserService {
         return new HashSet<>(user.getRoles());
     }
 
-    // Helper: Validate Existing Roles
+    // 7. Delete
+    @Override
+    public void delete(int id) {
+
+        UserEntity user = getDataById(id);
+
+        user.getRoles().clear();
+
+        userRepository.delete(user);
+    }
+
+    // Helper: Validate Username
+    private void validateUsername(String username) {
+
+        if (username == null || username.isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Username is required"
+            );
+        }
+    }
+
+    // Helper: Validate Roles
     private Set<RoleEntity> resolveRoles(
             Set<RoleEntity> roles) {
 

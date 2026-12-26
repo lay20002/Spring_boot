@@ -8,13 +8,15 @@ import com.roles.rest_api.entity.PermissionEntity;
 
 public interface PermissionService {
 
-  PermissionEntity insert(PermissionEntity permission);
+    PermissionEntity insert(PermissionEntity permission);
 
-PermissionEntity update(int id, PermissionEntity permission);
+    PermissionEntity update(int id, PermissionEntity permission);
 
-PermissionEntity getDataById(int id);
+    PermissionEntity getDataById(int id);
 
-List<PermissionEntity> getAllData();
+    List<PermissionEntity> getAllData();
 
-Page<PermissionEntity> getDataPagination(int page, int size);
+    Page<PermissionEntity> getDataPagination(int page, int size);
+
+    void delete(int id);
 }

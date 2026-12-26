@@ -21,4 +21,6 @@ public interface UserService {
     Page<UserEntity> getDataPagination(int page, int size);
 
     Set<RoleEntity> getAllDataRoleByUserId(int userId);
+
+    void delete(int id);
 }
