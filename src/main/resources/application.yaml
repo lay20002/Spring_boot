@@ -6,7 +6,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/pro_25_y2_s2_004
     username: admin
-    password: Admin@123
+    password: Admin123
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -18,7 +18,7 @@ spring:
       "[hibernate.format_sql]": true
 
 server:
-  port: 8081
+  port: 8080
 
 springdoc:
   api-docs:

@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.roles.rest_api.entity.MenuEntity;
 import com.roles.rest_api.entity.PermissionEntity;
 import com.roles.rest_api.entity.RoleEntity;
 import com.roles.rest_api.service.RoleService;
@@ -32,6 +31,7 @@ public class RoleController {
     // Insert
     @PostMapping
     public RoleEntity insert(@RequestBody RoleEntity role) {
+
         return roleService.insert(role);
     }
 
@@ -44,15 +44,17 @@ public class RoleController {
         return roleService.update(id, role);
     }
 
-    // Get by ID
+    // Get By ID
     @GetMapping("/{id}")
     public RoleEntity getDataById(@PathVariable int id) {
+
         return roleService.getDataById(id);
     }
 
-    // Get all data
+    // Get All Data
     @GetMapping("/all")
     public List<RoleEntity> getAllData() {
+
         return roleService.getAllData();
     }
 
@@ -65,19 +67,11 @@ public class RoleController {
         return roleService.getDataPagination(page, size);
     }
 
-    // Get all Permissions by Role ID
+    // Get Permissions By Role ID
     @GetMapping("/{roleId}/permissions")
-    public Set<PermissionEntity> getAllPermissionsByRoleId(
+    public Set<PermissionEntity> getAllDataPermissionByRoleId(
             @PathVariable int roleId) {
 
-        return roleService.getAllPermissionsByRoleId(roleId);
-    }
-
-    // Get all Menus by Role ID
-    @GetMapping("/{roleId}/menus")
-    public Set<MenuEntity> getAllMenusByRoleId(
-            @PathVariable int roleId) {
-
-        return roleService.getAllMenusByRoleId(roleId);
+        return roleService.getAllDataPermissionByRoleId(roleId);
     }
 }

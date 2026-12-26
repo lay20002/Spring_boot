@@ -43,13 +43,13 @@ public class UserController {
         return userService.update(id, user);
     }
 
-    // Get by ID
+    // Get Data By ID
     @GetMapping("/{id}")
     public UserEntity getDataById(@PathVariable int id) {
         return userService.getDataById(id);
     }
 
-    // Get all data
+    // Get All Data
     @GetMapping("/all")
     public List<UserEntity> getAllData() {
         return userService.getAllData();
@@ -57,27 +57,18 @@ public class UserController {
 
     // Pagination
     @GetMapping("/pagination")
-    public Page<UserEntity> getAllDataWithPagination(
+    public Page<UserEntity> getDataPagination(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        return userService.getAllDataWithPagination(page, size);
+        return userService.getDataPagination(page, size);
     }
 
-    // Get Roles by User ID
+    // Get Roles By User ID
     @GetMapping("/{userId}/roles")
-    public Set<RoleEntity> getRolesByUserId(
+    public Set<RoleEntity> getAllDataRoleByUserId(
             @PathVariable int userId) {
 
-        return userService.getRolesByUserId(userId);
-    }
-
-    // Assign Role to User
-    @PostMapping("/{userId}/roles/{roleId}")
-    public UserEntity assignRoleToUser(
-            @PathVariable int userId,
-            @PathVariable int roleId) {
-
-        return userService.assignRoleToUser(userId, roleId);
+        return userService.getAllDataRoleByUserId(userId);
     }
 }

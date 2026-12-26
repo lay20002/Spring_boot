@@ -11,9 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.roles.rest_api.entity.MenuEntity;
 import com.roles.rest_api.entity.PermissionEntity;
 import com.roles.rest_api.entity.RoleEntity;
+import com.roles.rest_api.repository.PermissionRepository;
 import com.roles.rest_api.repository.RoleRepository;
 import com.roles.rest_api.service.RoleService;
 
@@ -22,15 +22,23 @@ import com.roles.rest_api.service.RoleService;
 public class RoleServiceImpl implements RoleService {
 
     private final RoleRepository roleRepository;
+    private final PermissionRepository permissionRepository;
 
     // Constructor Injection
-    public RoleServiceImpl(RoleRepository roleRepository) {
+    public RoleServiceImpl(
+            RoleRepository roleRepository,
+            PermissionRepository permissionRepository) {
+
         this.roleRepository = roleRepository;
+        this.permissionRepository = permissionRepository;
     }
 
     // Insert
     @Override
     public RoleEntity insert(RoleEntity role) {
+
+        role.setPermissions(resolvePermissions(role.getPermissions()));
+
         return roleRepository.save(role);
     }
 
@@ -43,23 +51,28 @@ public class RoleServiceImpl implements RoleService {
         existingRole.setName(role.getName());
         existingRole.setDescription(role.getDescription());
 
+        existingRole.setPermissions(
+                resolvePermissions(role.getPermissions())
+        );
+
         return roleRepository.save(existingRole);
     }
 
-    // Get by ID
+    // Get Data By ID
     @Override
     public RoleEntity getDataById(int id) {
 
         return roleRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Role not found: " + id
-            ));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Role not found: " + id
+                ));
     }
 
-    // Get all data
+    // Get All Data
     @Override
     public List<RoleEntity> getAllData() {
+
         return roleRepository.findAll();
     }
 
@@ -67,14 +80,21 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public Page<RoleEntity> getDataPagination(int page, int size) {
 
+        if (page < 0 || size <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid page or size"
+            );
+        }
+
         return roleRepository.findAll(
-            PageRequest.of(page, size)
+                PageRequest.of(page, size)
         );
     }
 
-    // Get Permissions by Role ID
+    // Get Permissions By Role ID
     @Override
-    public Set<PermissionEntity> getAllPermissionsByRoleId(
+    public Set<PermissionEntity> getAllDataPermissionByRoleId(
             int roleId) {
 
         RoleEntity role = getDataById(roleId);
@@ -82,12 +102,37 @@ public class RoleServiceImpl implements RoleService {
         return new HashSet<>(role.getPermissions());
     }
 
-    // Get Menus by Role ID
-    @Override
-    public Set<MenuEntity> getAllMenusByRoleId(int roleId) {
+    // Validate Existing Permissions
+    private Set<PermissionEntity> resolvePermissions(
+            Set<PermissionEntity> permissions) {
 
-        RoleEntity role = getDataById(roleId);
+        Set<PermissionEntity> result = new HashSet<>();
 
-        return new HashSet<>(role.getMenus());
+        if (permissions == null) {
+            return result;
+        }
+
+        for (PermissionEntity permission : permissions) {
+
+            if (permission == null || permission.getId() == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Permission ID is required"
+                );
+            }
+
+            PermissionEntity existingPermission =
+                    permissionRepository.findById(permission.getId())
+                            .orElseThrow(() ->
+                                    new ResponseStatusException(
+                                            HttpStatus.NOT_FOUND,
+                                            "Permission not found: "
+                                                    + permission.getId()
+                                    ));
+
+            result.add(existingPermission);
+        }
+
+        return result;
     }
 }
