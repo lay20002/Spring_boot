@@ -1,8 +1,10 @@
 package com.roles.rest_api.entity;
+
 import java.util.HashSet;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -17,6 +19,16 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "users")
+@JsonPropertyOrder({
+    "id",
+    "nickName",
+    "username",
+    "roles",
+    "accountNonExpired",
+    "accountNonLocked",
+    "credentialsNonExpired",
+    "enabled"
+})
 public class UserEntity {
 
     @Id
@@ -32,11 +44,6 @@ public class UserEntity {
     @Column(nullable = false)
     private String password;
 
-    private boolean accountNonExpired = true;
-    private boolean accountNonLocked = true;
-    private boolean credentialsNonExpired = true;
-    private boolean enabled = true;
-
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "role_user",
@@ -45,15 +52,21 @@ public class UserEntity {
     )
     private Set<RoleEntity> roles = new HashSet<>();
 
+    private boolean accountNonExpired = true;
+    private boolean accountNonLocked = true;
+    private boolean credentialsNonExpired = true;
+    private boolean enabled = true;
 
+    // Constructor
     public UserEntity() {
     }
 
-
+    // ID
     public Integer getId() {
         return id;
     }
 
+    // NickName
     public String getNickName() {
         return nickName;
     }
@@ -62,7 +75,7 @@ public class UserEntity {
         this.nickName = nickName;
     }
 
-
+    // Username
     public String getUsername() {
         return username;
     }
@@ -71,7 +84,7 @@ public class UserEntity {
         this.username = username;
     }
 
-
+    // Password
     public String getPassword() {
         return password;
     }
@@ -80,7 +93,16 @@ public class UserEntity {
         this.password = password;
     }
 
+    // Roles
+    public Set<RoleEntity> getRoles() {
+        return roles;
+    }
 
+    public void setRoles(Set<RoleEntity> roles) {
+        this.roles = roles;
+    }
+
+    // Account Non Expired
     public boolean isAccountNonExpired() {
         return accountNonExpired;
     }
@@ -89,7 +111,7 @@ public class UserEntity {
         this.accountNonExpired = accountNonExpired;
     }
 
-    
+    // Account Non Locked
     public boolean isAccountNonLocked() {
         return accountNonLocked;
     }
@@ -98,7 +120,7 @@ public class UserEntity {
         this.accountNonLocked = accountNonLocked;
     }
 
-
+    // Credentials Non Expired
     public boolean isCredentialsNonExpired() {
         return credentialsNonExpired;
     }
@@ -107,21 +129,12 @@ public class UserEntity {
         this.credentialsNonExpired = credentialsNonExpired;
     }
 
-
+    // Enabled
     public boolean isEnabled() {
         return enabled;
     }
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
-    }
-
-
-    public Set<RoleEntity> getRoles() {
-        return roles;
-    }
-
-    public void setRoles(Set<RoleEntity> roles) {
-        this.roles = roles;
     }
 }
